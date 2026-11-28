@@ -1,0 +1,8 @@
+{
+  "attack_rows": 294353,
+  "attack_rows_mentioning_attacker_domain": 1,
+  "distinct_attack_rows": 96,
+  "share_of_attack_rows_also_in_benign": 0.9998,
+  "max_subdomain_length_attack": 29,
+  "accuracy_ceiling_for_any_classifier": 0.753
+}

@@ -1,0 +1,47 @@
+{
+  "data": {
+    "train_queries": 93689,
+    "train_exfil": 20915,
+    "test_queries": 41256,
+    "test_exfil": 7804,
+    "test_hours": 6.83
+  },
+  "baseline_A_rule": {
+    "thresholds": {
+      "qname_len": 56,
+      "entropy": 4.5
+    },
+    "precision": 0.9999,
+    "recall": 0.9996,
+    "f1": 0.9997,
+    "false_positive_rate": 3e-05,
+    "false_alarms_per_hour": 0.15,
+    "confusion_matrix": {
+      "tn": 33451,
+      "fp": 1,
+      "fn": 3,
+      "tp": 7801
+    }
+  },
+  "baseline_B_random_forest": {
+    "feature_importance": {
+      "upper_ratio": 0.3304,
+      "entropy": 0.2303,
+      "qname_len": 0.2106,
+      "longest_label_len": 0.1801,
+      "digit_ratio": 0.0486,
+      "special_ratio": 0.0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "false_alarms_per_hour": 0.0,
+    "confusion_matrix": {
+      "tn": 33452,
+      "fp": 0,
+      "fn": 0,
+      "tp": 7804
+    }
+  }
+}
