@@ -87,15 +87,39 @@ def is_exfil(labels, complete):
     return False
 
 
+def open_capture(fh):
+    """Open a .pcap or .pcapng file (Wireshark saves either)."""
+    try:
+        return dpkt.pcap.Reader(fh)
+    except ValueError:
+        fh.seek(0)
+        return dpkt.pcapng.Reader(fh)
+
+
+def ip_layer(buf, linktype):
+    """Return the IP packet inside a captured frame, for common link types."""
+    if linktype == dpkt.pcap.DLT_EN10MB:                 # Ethernet / most Wi-Fi captures
+        return dpkt.ethernet.Ethernet(buf).data
+    if linktype == dpkt.pcap.DLT_LINUX_SLL:              # Linux "any" interface
+        return dpkt.sll.SLL(buf).data
+    if linktype == 276:                                   # Linux "any", newer format
+        return dpkt.sll2.SLL2(buf).data
+    if linktype == dpkt.pcap.DLT_NULL:                   # loopback
+        return dpkt.loopback.Loopback(buf).data
+    if linktype in (dpkt.pcap.DLT_RAW, 12, 101, 228, 229):  # raw IP (e.g. VPN adapters)
+        return dpkt.ip.IP(buf) if buf[0] >> 4 == 4 else dpkt.ip6.IP6(buf)
+    return None
+
+
 def iter_queries(path):
     with open(path, "rb") as fh:
-        reader = dpkt.pcap.Reader(fh)
+        reader = open_capture(fh)
+        linktype = reader.datalink()
         for ts, buf in reader:
             try:
-                eth = dpkt.ethernet.Ethernet(buf)
+                ip = ip_layer(buf, linktype)
             except Exception:
                 continue
-            ip = eth.data
             if not isinstance(ip, (dpkt.ip.IP, dpkt.ip6.IP6)):
                 continue
             # Read the UDP header ourselves: dpkt refuses truncated packets.
